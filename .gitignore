@@ -1,0 +1,41 @@
+# Python
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Secrets & Environment
+.env
+.env.local
+.env.*.local
+
+# SQLite & Local Data
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+backend/data/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
+# Benchmarks (raw Kaggle/UCI datasets must not be committed)
+benchmarks/raw/*.csv
+benchmarks/raw/*.xlsx
+benchmarks/raw/*.zip
+benchmarks/ieee_cis_100.jsonl
+benchmarks/online_retail_cases.jsonl
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
