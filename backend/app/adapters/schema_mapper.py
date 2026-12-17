@@ -141,12 +141,17 @@ async def generate_schema_mapping(
         "present in the sample JSON.\n\n"
         f"Sample JSON:\n{json.dumps(sample_payload, indent=2)}"
     )
+    extra_kwargs: dict[str, Any] = {}
+    if "gpt-oss" in groq_model or "qwen" in groq_model:
+        extra_kwargs["reasoning_effort"] = "low"
+
     resp = await client.chat.completions.create(
         model=groq_model,
         messages=[{"role": "user", "content": prompt}],
         temperature=0.0,
         response_format={"type": "json_object"},
-        max_tokens=700,
+        max_completion_tokens=1500,
+        **extra_kwargs,
     )
     content = resp.choices[0].message.content or "{}"
     spec = SchemaMappingSpec.model_validate(json.loads(content))

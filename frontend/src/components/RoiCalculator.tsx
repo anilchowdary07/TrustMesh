@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Calculator, Code2, Copy, Check } from "lucide-react";
+import { Check, Code, Copy, SlidersHorizontal } from "@phosphor-icons/react";
 import { api, type RoiEstimatePayload, type RoiEstimateResponse } from "../api/client";
 
 export function RoiCalculator() {
@@ -52,15 +52,15 @@ Headers:
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
+      <div className="rounded-xl border border-zinc-200 bg-white p-5 lg:col-span-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Calculator className="h-4 w-4 text-slate-700" />
-            <h2 className="text-sm font-semibold text-slate-900">
-              Store Revenue &amp; Return Parameters
+            <SlidersHorizontal className="h-4 w-4 text-zinc-700" weight="duotone" />
+            <h2 className="text-sm font-semibold text-zinc-900">
+              Store revenue &amp; return inputs
             </h2>
           </div>
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+          <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100/80 p-0.5 text-xs">
             {(["INR", "USD"] as const).map((c) => (
               <button
                 key={c}
@@ -73,10 +73,10 @@ Headers:
                     ops_cost_per_manual_review: c === "INR" ? 45 : 3,
                   }))
                 }
-                className={`rounded-md px-2.5 py-1 font-medium ${
+                className={`rounded-md px-2.5 py-1 font-medium transition ${
                   inputs.currency === c
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-500"
+                    ? "bg-white text-zinc-900 shadow-xs"
+                    : "text-zinc-500"
                 }`}
               >
                 {c === "INR" ? "INR ₹" : "USD $"}
@@ -87,9 +87,9 @@ Headers:
 
         <div className="mt-5 space-y-4 text-xs">
           <label className="block">
-            <div className="flex justify-between font-medium text-slate-700">
-              <span>Monthly Orders</span>
-              <span className="tabular-nums font-semibold">
+            <div className="flex justify-between font-medium text-zinc-700">
+              <span>Monthly orders</span>
+              <span className="font-mono font-semibold tabular-nums">
                 {inputs.monthly_orders.toLocaleString()}
               </span>
             </div>
@@ -102,14 +102,14 @@ Headers:
               onChange={(e) =>
                 setInputs({ ...inputs, monthly_orders: Number(e.target.value) })
               }
-              className="mt-1.5 w-full accent-slate-900"
+              className="mt-1.5 w-full accent-emerald-700"
             />
           </label>
 
           <label className="block">
-            <div className="flex justify-between font-medium text-slate-700">
-              <span>Average Order Value (AOV)</span>
-              <span className="tabular-nums font-semibold">{fmt(inputs.aov)}</span>
+            <div className="flex justify-between font-medium text-zinc-700">
+              <span>Average order value (AOV)</span>
+              <span className="font-mono font-semibold tabular-nums">{fmt(inputs.aov)}</span>
             </div>
             <input
               type="range"
@@ -118,14 +118,14 @@ Headers:
               step={inputs.currency === "INR" ? 50 : 5}
               value={inputs.aov}
               onChange={(e) => setInputs({ ...inputs, aov: Number(e.target.value) })}
-              className="mt-1.5 w-full accent-slate-900"
+              className="mt-1.5 w-full accent-emerald-700"
             />
           </label>
 
           <label className="block">
-            <div className="flex justify-between font-medium text-slate-700">
-              <span>Return Rate (%)</span>
-              <span className="tabular-nums font-semibold">{inputs.return_rate_pct}%</span>
+            <div className="flex justify-between font-medium text-zinc-700">
+              <span>Return rate (%)</span>
+              <span className="font-mono font-semibold tabular-nums">{inputs.return_rate_pct}%</span>
             </div>
             <input
               type="range"
@@ -136,14 +136,14 @@ Headers:
               onChange={(e) =>
                 setInputs({ ...inputs, return_rate_pct: Number(e.target.value) })
               }
-              className="mt-1.5 w-full accent-slate-900"
+              className="mt-1.5 w-full accent-emerald-700"
             />
           </label>
 
           <label className="block">
-            <div className="flex justify-between font-medium text-slate-700">
-              <span>Estimated Abuse Share of Returns (%)</span>
-              <span className="tabular-nums font-semibold">
+            <div className="flex justify-between font-medium text-zinc-700">
+              <span>Abuse share of returns (%)</span>
+              <span className="font-mono font-semibold tabular-nums">
                 {inputs.estimated_abuse_share_of_returns_pct}%
               </span>
             </div>
@@ -159,14 +159,14 @@ Headers:
                   estimated_abuse_share_of_returns_pct: Number(e.target.value),
                 })
               }
-              className="mt-1.5 w-full accent-slate-900"
+              className="mt-1.5 w-full accent-emerald-700"
             />
           </label>
 
           <label className="block">
-            <div className="flex justify-between font-medium text-slate-700">
-              <span>Gross Margin (%)</span>
-              <span className="tabular-nums font-semibold">{inputs.gross_margin_pct}%</span>
+            <div className="flex justify-between font-medium text-zinc-700">
+              <span>Gross margin (%)</span>
+              <span className="font-mono font-semibold tabular-nums">{inputs.gross_margin_pct}%</span>
             </div>
             <input
               type="range"
@@ -177,14 +177,14 @@ Headers:
               onChange={(e) =>
                 setInputs({ ...inputs, gross_margin_pct: Number(e.target.value) })
               }
-              className="mt-1.5 w-full accent-slate-900"
+              className="mt-1.5 w-full accent-emerald-700"
             />
           </label>
 
           <label className="block">
-            <div className="flex justify-between font-medium text-slate-700">
-              <span>Conservative Abuse Capture Rate (%)</span>
-              <span className="tabular-nums font-semibold">{inputs.capture_rate_pct}%</span>
+            <div className="flex justify-between font-medium text-zinc-700">
+              <span>Conservative capture rate (%)</span>
+              <span className="font-mono font-semibold tabular-nums">{inputs.capture_rate_pct}%</span>
             </div>
             <input
               type="range"
@@ -195,107 +195,113 @@ Headers:
               onChange={(e) =>
                 setInputs({ ...inputs, capture_rate_pct: Number(e.target.value) })
               }
-              className="mt-1.5 w-full accent-slate-900"
+              className="mt-1.5 w-full accent-emerald-700"
             />
           </label>
         </div>
       </div>
 
       <div className="space-y-5 lg:col-span-7">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-xl border border-zinc-200 bg-white p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-500">
-                Projected Net Annual P&amp;L Impact (Formula Estimate)
+              <span className="text-xs font-medium text-zinc-500">
+                Projected net annual P&amp;L impact (formula estimate)
               </span>
               <div className="mt-1 text-3xl font-bold tracking-tight text-emerald-700 tabular-nums">
                 {result ? fmt(result.net_annual_roi_impact) : "—"}
-                <span className="ml-1.5 text-sm font-normal text-slate-500">/ year</span>
+                <span className="ml-1.5 text-sm font-normal text-zinc-500">/ year</span>
               </div>
             </div>
-            <div className="text-right text-xs text-slate-500">
+            <div className="text-right text-xs text-zinc-500">
               <div>
-                Annual Orders:{" "}
-                <strong className="text-slate-800 tabular-nums">
+                Annual orders:{" "}
+                <strong className="font-mono text-zinc-800 tabular-nums">
                   {result?.annual_orders.toLocaleString() ?? "—"}
                 </strong>
               </div>
               <div>
-                Annual Returns:{" "}
-                <strong className="text-slate-800 tabular-nums">
+                Annual returns:{" "}
+                <strong className="font-mono text-zinc-800 tabular-nums">
                   {result?.annual_returns.toLocaleString() ?? "—"}
                 </strong>
               </div>
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-lg bg-emerald-50/80 p-3 ring-1 ring-emerald-200/70">
-              <div className="text-[11px] font-medium text-emerald-800">
-                Fraud Leakage Prevented
+          <div className="mt-4 grid grid-cols-1 divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-zinc-50/70 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="p-3.5">
+              <div className="text-xs font-medium text-emerald-800">
+                Fraud leakage prevented
               </div>
-              <div className="mt-1 text-lg font-semibold text-emerald-900 tabular-nums">
+              <div className="mt-1 text-lg font-semibold text-zinc-900 tabular-nums">
                 {result ? fmt(result.projected_fraud_prevented) : "—"}
               </div>
             </div>
-            <div className="rounded-lg bg-sky-50/80 p-3 ring-1 ring-sky-200/70">
-              <div className="text-[11px] font-medium text-sky-800">
-                Honest Customer LTV Saved
+            <div className="p-3.5">
+              <div className="text-xs font-medium text-sky-800">
+                Honest buyer LTV saved
               </div>
-              <div className="mt-1 text-lg font-semibold text-sky-900 tabular-nums">
+              <div className="mt-1 text-lg font-semibold text-zinc-900 tabular-nums">
                 {result ? fmt(result.honest_customer_revenue_saved) : "—"}
               </div>
             </div>
-            <div className="rounded-lg bg-slate-100 p-3 ring-1 ring-slate-200">
-              <div className="text-[11px] font-medium text-slate-700">
-                Ops Hours Saved / Year
+            <div className="p-3.5">
+              <div className="text-xs font-medium text-zinc-600">
+                Ops hours saved / year
               </div>
-              <div className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">
+              <div className="mt-1 text-lg font-semibold text-zinc-900 tabular-nums">
                 {result ? `${result.manual_ops_hours_saved.toLocaleString()} hrs` : "—"}
               </div>
             </div>
           </div>
 
-          <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-            <div className="mb-2 text-xs font-semibold text-slate-800">
-              Transparent Formula Breakdown
+          <div className="mt-4 rounded-lg border border-zinc-200/80 bg-zinc-50 p-4">
+            <div className="mb-2 text-xs font-semibold text-zinc-800">
+              Transparent formula breakdown
             </div>
-            <div className="space-y-1.5 text-xs">
+            <div className="space-y-2 text-xs">
               {result?.formula_breakdown.map((line) => (
                 <div
                   key={line.metric}
-                  className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-1 last:border-none last:pb-0"
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/70 pb-1.5 last:border-none last:pb-0"
                 >
                   <div>
-                    <span className="font-medium text-slate-800">{line.metric}: </span>
-                    <span className="text-slate-500">{line.formula}</span>
+                    <span className="font-medium text-zinc-800">{line.metric}: </span>
+                    <span className="text-zinc-500">{line.formula}</span>
                   </div>
-                  <span className="font-semibold text-slate-900 tabular-nums">
+                  <span className="font-mono font-semibold text-zinc-900 tabular-nums">
                     {line.value_formatted}
                   </span>
                 </div>
               ))}
             </div>
-            <p className="mt-2.5 text-[11px] text-slate-500">{result?.assumptions_note}</p>
+            <p className="mt-2.5 text-xs text-zinc-500">{result?.assumptions_note}</p>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-900 p-5 text-slate-100">
+        <div className="rounded-xl border border-zinc-200 bg-white p-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Code2 className="h-4 w-4 text-emerald-400" />
-              <h3 className="text-sm font-semibold">Connect Your Store in 5 Minutes</h3>
+              <Code className="h-4 w-4 text-emerald-700" weight="duotone" />
+              <h3 className="text-sm font-semibold text-zinc-900">
+                Connect your store in 5 minutes
+              </h3>
             </div>
             <button
               type="button"
               onClick={copySnippet}
-              className="inline-flex items-center gap-1 rounded-md bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-emerald-700" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <pre className="mt-3 overflow-x-auto text-xs leading-relaxed text-slate-300">
+          <pre className="mt-3 overflow-x-auto rounded-lg border border-zinc-200 bg-zinc-50 p-3.5 font-mono text-xs leading-relaxed text-zinc-800">
             <code>{quickSnippet}</code>
           </pre>
         </div>

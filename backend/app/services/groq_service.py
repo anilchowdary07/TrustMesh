@@ -85,6 +85,10 @@ async def evaluate_stateless_baseline(
     )
 
     last_err: Exception | None = None
+    extra_kwargs: dict[str, Any] = {}
+    if "gpt-oss" in groq_model or "qwen" in groq_model:
+        extra_kwargs["reasoning_effort"] = "low"
+
     for _ in range(2):
         try:
             resp = await client.chat.completions.create(
@@ -92,7 +96,8 @@ async def evaluate_stateless_baseline(
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.0,
                 response_format={"type": "json_object"},
-                max_tokens=350,
+                max_completion_tokens=1200,
+                **extra_kwargs,
             )
             content = resp.choices[0].message.content or "{}"
             parsed = _StatelessDecisionSchema.model_validate(json.loads(content))

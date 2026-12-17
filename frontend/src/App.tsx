@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Calculator, Layers, Network, PlugZap, ShieldCheck } from "lucide-react";
+import { ArrowClockwise } from "@phosphor-icons/react";
 import {
   api,
   type ClaimQueueItem,
@@ -8,12 +8,10 @@ import {
 } from "./api/client";
 import { AdapterPlayground } from "./components/AdapterPlayground";
 import { ClusterAndCurve } from "./components/ClusterAndCurve";
-import { KpiRevenueStrip } from "./components/KpiRevenueStrip";
+import { KpiRevenueStrip, type TabId } from "./components/KpiRevenueStrip";
 import { MemoryInspector } from "./components/MemoryInspector";
 import { RoiCalculator } from "./components/RoiCalculator";
 import { SplitDecisionView } from "./components/SplitDecisionView";
-
-type TabId = "console" | "adapters" | "cluster" | "roi";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>("console");
@@ -23,6 +21,7 @@ export default function App() {
   const [memoryData, setMemoryData] = useState<MemoryInspectorResponse | null>(null);
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [refreshingWatchlist, setRefreshingWatchlist] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
 
   const loadAll = useCallback(async (selectId?: string) => {
@@ -47,6 +46,8 @@ export default function App() {
           ? err.message
           : "Cannot reach ReturnShield backend on http://localhost:8000"
       );
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -66,80 +67,72 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-dvh flex-col bg-zinc-50 text-zinc-900">
       <KpiRevenueStrip
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
         kpis={kpis}
         onOpenMemoryInspector={() => setInspectorOpen(true)}
       />
 
-      <nav className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-1 px-4 sm:px-6">
-          {(
-            [
-              ["console", "Live Decision Console", ShieldCheck],
-              ["adapters", "Plug-and-Play Store Adapters", PlugZap],
-              ["cluster", "Account Cluster, Watchlist & Benchmark", Network],
-              ["roi", "E-Commerce Revenue & ROI", Calculator],
-            ] as const
-          ).map(([id, label, Icon]) => {
-            const active = activeTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold transition ${
-                  active
-                    ? "border-slate-900 text-slate-900"
-                    : "border-transparent text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
         {apiError && (
-          <div className="mb-4 flex items-center justify-between rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+          <div className="mb-5 flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
             <span>
               <strong>Backend notice:</strong> {apiError}
             </span>
             <button
               type="button"
               onClick={() => loadAll()}
-              className="inline-flex items-center gap-1 rounded bg-amber-900 px-2.5 py-1 font-medium text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-900 px-3 py-1.5 font-medium text-white hover:bg-amber-800"
             >
-              <Layers className="h-3 w-3" />
+              <ArrowClockwise className="h-3.5 w-3.5" />
               Retry
             </button>
           </div>
         )}
 
-        {activeTab === "console" && (
-          <SplitDecisionView
-            items={claims}
-            selectedEventId={selectedEventId}
-            onSelectEvent={setSelectedEventId}
-            onReloadQueue={loadAll}
-          />
+        {loading ? (
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="h-[520px] animate-pulse rounded-xl border border-zinc-200 bg-white lg:col-span-4" />
+            <div className="h-[520px] animate-pulse rounded-xl border border-zinc-200 bg-white lg:col-span-8" />
+          </div>
+        ) : (
+          <>
+            {activeTab === "console" && (
+              <SplitDecisionView
+                items={claims}
+                selectedEventId={selectedEventId}
+                onSelectEvent={setSelectedEventId}
+                onReloadQueue={loadAll}
+              />
+            )}
+
+            {activeTab === "adapters" && <AdapterPlayground />}
+
+            {activeTab === "cluster" && (
+              <ClusterAndCurve
+                memoryData={memoryData}
+                refreshing={refreshingWatchlist}
+                onRefreshWatchlist={handleRefreshWatchlist}
+              />
+            )}
+
+            {activeTab === "roi" && <RoiCalculator />}
+          </>
         )}
-
-        {activeTab === "adapters" && <AdapterPlayground />}
-
-        {activeTab === "cluster" && (
-          <ClusterAndCurve
-            memoryData={memoryData}
-            refreshing={refreshingWatchlist}
-            onRefreshWatchlist={handleRefreshWatchlist}
-          />
-        )}
-
-        {activeTab === "roi" && <RoiCalculator />}
       </main>
+
+      <footer className="border-t border-zinc-200 bg-white/70 py-4 text-xs text-zinc-500">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+          <span>
+            ReturnShield · Per-merchant salted HMAC-SHA256 privacy · Powered by Hindsight AI &amp; Groq
+          </span>
+          <span className="font-mono">
+            MIT License · {kpis?.total_decisions ?? 0} evaluated claims
+          </span>
+        </div>
+      </footer>
 
       <MemoryInspector
         open={inspectorOpen}
