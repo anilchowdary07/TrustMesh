@@ -393,10 +393,12 @@ class HindsightMemoryService:
         current_order_tag = f"order:{event.order.order_id}"
 
         confirmed_fraud_links = 0
+        matched_fraud_dims: set[str] = set()
         clean_outcomes = 0
         prior_values: list[float] = []
         prior_item_missing = 0
         evidence_summaries: list[str] = []
+        pay_tag = f"pay:{h.payment_hash[:12]}"
 
         for item in entity_hits:
             if current_order_tag in item.tags:
@@ -411,6 +413,14 @@ class HindsightMemoryService:
             )
             if has_fraud:
                 confirmed_fraud_links += 1
+                for dim_name, dim_tag in [
+                    ("cust", cust_tag),
+                    ("addr", addr_tag),
+                    ("dev", dev_tag),
+                    ("pay", pay_tag),
+                ]:
+                    if dim_tag in item.tags:
+                        matched_fraud_dims.add(dim_name)
                 evidence_summaries.append(f"[FRAUD LINK] {item.text[:140]}")
             elif has_clean:
                 clean_outcomes += 1
@@ -460,6 +470,7 @@ class HindsightMemoryService:
 
         return HindsightMemorySignals(
             confirmed_fraud_links=confirmed_fraud_links,
+            matched_fraud_entity_types=len(matched_fraud_dims),
             clean_household_links=clean_household_links,
             prior_median_order_value=prior_median,
             prior_item_missing_count=prior_item_missing,

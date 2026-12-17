@@ -10,6 +10,7 @@ class HindsightMemorySignals:
     """Structured risk & protection signals derived strictly from Hindsight recall/reflect."""
 
     confirmed_fraud_links: int = 0
+    matched_fraud_entity_types: int = 0
     clean_household_links: int = 0
     prior_median_order_value: float | None = None
     prior_item_missing_count: int = 0
@@ -51,12 +52,12 @@ def compute_composite_score(
 
     # 1. Hindsight cross-account confirmed fraud ring linkage
     if memory_signals.confirmed_fraud_links > 0:
-        if memory_signals.confirmed_fraud_links == 1:
-            pts = 22
-        elif memory_signals.confirmed_fraud_links == 2:
-            pts = 30
-        else:
+        if memory_signals.confirmed_fraud_links >= 2:
             pts = 35
+        elif memory_signals.matched_fraud_entity_types >= 2:
+            pts = 32
+        else:
+            pts = 22
         breakdown.append(
             ScoreComponent(
                 signal="HINDSIGHT_FRAUD_LINK",
