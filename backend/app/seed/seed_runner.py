@@ -117,9 +117,15 @@ async def run_seed(
                     outcome=row["seed_outcome"],
                     notes=row.get("seed_outcome_notes", ""),
                     reviewer="seed_runner",
-                )
+                ),
+                refresh_watchlist=False,
             )
             outcomes_count += 1
+
+    try:
+        await hindsight.refresh_watchlist(merchant_id)
+    except Exception:  # noqa: BLE001
+        pass
 
     return {
         "status": "seeded",

@@ -127,7 +127,7 @@ class ReturnShieldPipeline:
         return decision
 
     async def record_verified_outcome(
-        self, req: VerifiedOutcomeRequest
+        self, req: VerifiedOutcomeRequest, *, refresh_watchlist: bool = True
     ) -> VerifiedOutcomeResponse:
         """Persist human-verified ground truth and retain into Hindsight."""
         ev_dict = self.db.get_event(req.event_id, req.merchant_id)
@@ -154,11 +154,12 @@ class ReturnShieldPipeline:
         )
 
         watchlist_refreshed = False
-        try:
-            await self.hindsight.refresh_watchlist(req.merchant_id)
-            watchlist_refreshed = True
-        except Exception:  # noqa: BLE001
-            watchlist_refreshed = False
+        if refresh_watchlist:
+            try:
+                await self.hindsight.refresh_watchlist(req.merchant_id)
+                watchlist_refreshed = True
+            except Exception:  # noqa: BLE001
+                watchlist_refreshed = False
 
         return VerifiedOutcomeResponse(
             event_id=req.event_id,

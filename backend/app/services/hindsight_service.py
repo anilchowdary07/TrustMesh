@@ -1,5 +1,6 @@
 """Deep Hindsight AI integration: Knowledge Bank, dual banks, recall, reflect, Mental Model."""
 
+import asyncio
 import logging
 import re
 import statistics
@@ -307,18 +308,24 @@ class HindsightMemoryService:
 
         client = self._client()
         try:
-            for b_id in (
-                investigator_bank_id(event.merchant_id),
-                support_bank_id(event.merchant_id),
-            ):
-                await client.aretain(
-                    bank_id=b_id,
+            await asyncio.gather(
+                client.aretain(
+                    bank_id=investigator_bank_id(event.merchant_id),
                     content=summary,
                     timestamp=event.occurred_at,
                     context=f"return_claim:{event.source_platform}:{event.order.sku}",
                     document_id=f"claim-{event.event_id}",
                     tags=tags,
-                )
+                ),
+                client.aretain(
+                    bank_id=support_bank_id(event.merchant_id),
+                    content=summary,
+                    timestamp=event.occurred_at,
+                    context=f"return_claim:{event.source_platform}:{event.order.sku}",
+                    document_id=f"claim-{event.event_id}",
+                    tags=tags,
+                ),
+            )
             return True
         finally:
             await client.aclose()
@@ -363,18 +370,24 @@ class HindsightMemoryService:
 
         client = self._client()
         try:
-            for b_id in (
-                investigator_bank_id(event.merchant_id),
-                support_bank_id(event.merchant_id),
-            ):
-                await client.aretain(
-                    bank_id=b_id,
+            await asyncio.gather(
+                client.aretain(
+                    bank_id=investigator_bank_id(event.merchant_id),
                     content=summary,
                     timestamp=event.occurred_at,
                     context=f"verified_outcome:{outcome}",
                     document_id=f"outcome-{event.event_id}",
                     tags=tags,
-                )
+                ),
+                client.aretain(
+                    bank_id=support_bank_id(event.merchant_id),
+                    content=summary,
+                    timestamp=event.occurred_at,
+                    context=f"verified_outcome:{outcome}",
+                    document_id=f"outcome-{event.event_id}",
+                    tags=tags,
+                ),
+            )
             return True
         finally:
             await client.aclose()
@@ -556,7 +569,7 @@ class HindsightMemoryService:
 
         client = self._client()
         try:
-            entity_resp = await client.arecall(
+            entity_coro = client.arecall(
                 bank_id=inv_id,
                 query=(
                     f"Prior claims and outcomes for customer {h.customer_hash[:12]}, "
@@ -569,7 +582,7 @@ class HindsightMemoryService:
                 budget="mid",
                 max_tokens=2048,
             )
-            sku_resp = await client.arecall(
+            sku_coro = client.arecall(
                 bank_id=inv_id,
                 query=(
                     f"Defect reports, quality failures, and verified outcomes for "
@@ -581,23 +594,7 @@ class HindsightMemoryService:
                 budget="low",
                 max_tokens=1500,
             )
-            hub_hits: list[RecalledItemSummary] = []
-            if event.logistics.hub_code:
-                hub_resp = await client.arecall(
-                    bank_id=inv_id,
-                    query=(
-                        f"Missing items, empty-box claims, or courier tampering at hub "
-                        f"{event.logistics.hub_code}"
-                    ),
-                    types=["world", "experience", "observation"],
-                    tags=[f"hub:{event.logistics.hub_code}"],
-                    tags_match="all",
-                    budget="low",
-                    max_tokens=1200,
-                )
-                hub_hits = _convert(hub_resp.results)
-
-            obs_resp = await client.arecall(
+            obs_coro = client.arecall(
                 bank_id=inv_id,
                 query=(
                     f"Consolidated fraud or defect observations for {event.order.sku} "
@@ -609,6 +606,28 @@ class HindsightMemoryService:
                 budget="low",
                 max_tokens=1200,
             )
+            if event.logistics.hub_code:
+                hub_coro = client.arecall(
+                    bank_id=inv_id,
+                    query=(
+                        f"Missing items, empty-box claims, or courier tampering at hub "
+                        f"{event.logistics.hub_code}"
+                    ),
+                    types=["world", "experience", "observation"],
+                    tags=[f"hub:{event.logistics.hub_code}"],
+                    tags_match="all",
+                    budget="low",
+                    max_tokens=1200,
+                )
+                entity_resp, sku_resp, obs_resp, hub_resp = await asyncio.gather(
+                    entity_coro, sku_coro, obs_coro, hub_coro
+                )
+                hub_hits = _convert(hub_resp.results)
+            else:
+                entity_resp, sku_resp, obs_resp = await asyncio.gather(
+                    entity_coro, sku_coro, obs_coro
+                )
+                hub_hits = []
 
             entity_hits = _convert(entity_resp.results)
             sku_hits = _convert(sku_resp.results)
